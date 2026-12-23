@@ -10,7 +10,7 @@
 //  This is the main file you will edit to build your game.
 //  Read the comments carefully – every section is explained.
 // ============================================================
-
+#include <fstream>    //toolbox with the file tools
 #include "util.h"    // drawing helpers (DrawCircle, DrawSquare, etc.)
 #include <iostream>  // for cout / cin
 #include <string>    // for string
@@ -32,9 +32,11 @@ int carY = 400;
 
 // The player's score (increases as the game progresses).
 int score = 0;
-int screen = 1; //1 = taxi color screen
-int taxiColor = 0; //0 = not chosen ye, 1 = red, 2 = yellow
+int screen = 4; // 1 = taxi color screen, 2 = name screen, 4 = leaderboard screen
+int taxiColor = 0; //0 = not chosen yet, 1 = red, 2 = yellow
 string playerName = ""; // stores player's name
+string names[5];   
+int scores[5];
 
 
 // Controls which direction the demo car is moving.
@@ -117,6 +119,14 @@ void DrawNameScreen () {
     DrawString(300, 600, "Enter your name:", colors[MISTY_ROSE]);
     DrawString(300, 550, playerName, colors[MISTY_ROSE]);
 }
+
+void DrawLeaderBoard () {
+    DrawString(300, 700, "LeaderBoard", colors [MISTY_ROSE] );
+    for (int i = 0; i<5; i++) {
+        DrawString(300, 600-i * 50, names[i] + "   " + Num2Str(scores[i]), colors[MISTY_ROSE]);
+    }  //Num2Str converts a number into text while DrawString can only write text
+    DrawString(300, 300, "Press B to go back", colors[MISTY_ROSE]);
+}
 void GameDisplay() {
 
     // --- Set background color (Red, Green, Blue, Alpha) ---
@@ -124,9 +134,6 @@ void GameDisplay() {
     // Currently set to solid black.
     glClearColor(0.0, 0.0, 0.0, 1.0);
     glClear(GL_COLOR_BUFFER_BIT);   // apply the background color
-    if (screen == 1) {
-        DrawColorScreen ();
-    }
 
     // --- Draw game objects ---
 
@@ -168,6 +175,9 @@ void GameDisplay() {
     }
     if (screen ==2) {
         DrawNameScreen ();
+    }
+    if (screen == 4) {
+        DrawLeaderBoard ();
     }
 
     // Show everything on screen (do not remove this line)
@@ -220,9 +230,9 @@ void PrintableKeys(unsigned char key, int x, int y) {
     }
 
     // Press 'b' or 'B' to place a bomb (placeholder – add your logic here)
-    if (key == 'b' || key == 'B') {
-        cout << "Bomb placed at (" << carX << ", " << carY << ")" << endl;
-    }
+    // if (key == 'b' || key == 'B') {
+    //     cout << "Bomb placed at (" << carX << ", " << carY << ")" << endl;
+    // }
     if (screen == 1) {
         if (key == '1') {
             taxiColor = 1;  // 1 means red
@@ -239,6 +249,11 @@ void PrintableKeys(unsigned char key, int x, int y) {
     }
     else if (screen == 2) {
         playerName += key;
+    }
+    else if(screen ==4) {
+        if (key == 'b' || key == 'B') {
+            screen =1;
+        }
     }
 
     glutPostRedisplay();    // redraw the screen after the key press
@@ -325,6 +340,21 @@ void MouseClicked(int button, int state, int x, int y) {
     glutPostRedisplay();
 }
 
+void LoadHighScores() {
+    ifstream file("highscores.txt");      // open the notebook for reading
+
+    if (!file) {                          // if it could not be opened
+        cout << "highscores.txt not found" << endl;
+        return;                           // stop the function here
+    }
+
+    for (int i = 0; i < 5; i++) {
+        file >> names[i] >> scores[i];    // read one name and one score into locker i
+    }
+
+    file.close();                         // close the notebook
+}
+
 
 // ============================================================
 //  main
@@ -361,6 +391,7 @@ int main(int argc, char* argv[]) {
 
     // Hand control to the library – it will call our functions as needed.
     // This line never returns.
+    LoadHighScores();
     glutMainLoop();
 
     return 0;
